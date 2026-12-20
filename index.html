@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A little surprise for Lakku 💗</title>
+<meta name="theme-color" id="themecolor" content="#12040d">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💗</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #2a1740;
+    --pink: #ff7ab8;
+    --lilac: #cdb8ff;
+    --mint: #9cf0cf;
+    --butter: #ffe27d;
+    --sky: #9fd8ff;
+    --paper: #fff8fc;
+    --bg: #cdb8ff;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Nunito", "Trebuchet MS", system-ui, sans-serif;
+    font-weight: 600;
+    font-size: 18px;
+    line-height: 1.5;
+    transition: background 0.6s ease;
+    overflow-x: hidden;
+  }
+  h1, h2 {
+    font-family: "Bagel Fat One", "Trebuchet MS", system-ui, sans-serif;
+    font-weight: 400;
+    line-height: 1.1;
+    margin: 0;
+  }
+  main {
+    max-width: 560px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0 auto;
+    padding: 28px 20px 110px;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .screen {
+    display: none;
+    text-align: center;
+    padding: 28px 20px;
+    border: 1px solid transparent;
+    border-radius: 34px;
+    transition: background 0.6s ease, border-color 0.6s ease, box-shadow 0.6s ease;
+  }
+  .screen.active { display: block; }
+
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+
+  /* sticker-style buttons */
+  .btn {
+    background: var(--pink);
+    border: 3px solid var(--ink);
+    border-radius: 999px;
+    padding: 12px 30px;
+    font-weight: 800;
+    font-size: 1.1rem;
+    box-shadow: 5px 5px 0 var(--ink);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .btn:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink); }
+  .btn:active { transform: translate(4px, 4px); box-shadow: 1px 1px 0 var(--ink); }
+
+  /* intro */
+  #intro h1 { font-size: clamp(2.6rem, 12vw, 4.2rem); margin: 10px 0 14px; }
+  #intro .big-heart {
+    font-size: 4.5rem;
+    display: inline-block;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    padding: 0;
+    animation: beat 1.4s ease-in-out infinite;
+  }
+  #intro p { margin: 0 0 26px; }
+  .made { font-size: 0.95rem; margin-top: 28px !important; opacity: 0.8; }
+
+  /* quiz */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 26px; }
+  .count { font-weight: 800; white-space: nowrap; }
+  .bar { flex: 1; display: flex; gap: 5px; }
+  .bar span {
+    flex: 1; height: 12px;
+    border: 2px solid var(--ink);
+    border-radius: 99px;
+    background: var(--paper);
+    transition: background 0.3s ease;
+  }
+  .bar span.done { background: var(--pink); }
+  .bar span.now { background: var(--butter); }
+  #question { font-size: clamp(1.8rem, 7.5vw, 2.5rem); margin-bottom: 26px; }
+  #options { display: grid; gap: 14px; }
+  .opt {
+    background: var(--paper);
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    padding: 14px 18px;
+    font-weight: 800;
+    font-size: 1.1rem;
+    box-shadow: 5px 5px 0 var(--ink);
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.2s ease, opacity 0.2s ease;
+  }
+  .opt:nth-child(odd) { transform: rotate(-0.8deg); }
+  .opt:nth-child(even) { transform: rotate(0.8deg); }
+  .opt:hover:not(:disabled) { transform: translate(-2px, -2px) rotate(0deg); box-shadow: 7px 7px 0 var(--ink); }
+  .opt:active:not(:disabled) { transform: translate(4px, 4px); box-shadow: 1px 1px 0 var(--ink); }
+  .opt.wrong {
+    background: #e7e0ee;
+    opacity: 0.55;
+    box-shadow: 1px 1px 0 var(--ink);
+    cursor: not-allowed;
+    animation: shake 0.4s ease;
+  }
+  .opt.right {
+    background: var(--mint);
+    animation: pop 0.45s ease;
+  }
+  .opt:disabled:not(.wrong):not(.right) { opacity: 0.6; cursor: default; }
+  #feedback { min-height: 3.2em; margin: 20px 0 6px; font-weight: 800; }
+  #next { visibility: hidden; }
+  #next.show { visibility: visible; animation: pop 0.4s ease; }
+
+  /* drumroll */
+  #drum h2 { font-size: clamp(2rem, 9vw, 3rem); }
+  .drum { font-size: 5rem; display: inline-block; margin-top: 18px; animation: drum 0.25s ease-in-out infinite alternate; }
+
+  /* result */
+  #result h2 { font-size: clamp(1.5rem, 6vw, 2rem); margin-bottom: 6px; }
+  #result h1 {
+    font-size: clamp(4rem, 22vw, 7rem);
+    margin: 4px 0 0;
+    cursor: pointer;
+    user-select: none;
+    animation: slam 0.7s cubic-bezier(.2, 1.6, .4, 1);
+  }
+  #result .sub { margin: 0 0 22px; font-weight: 800; }
+  .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 0 0 8px; }
+  .card {
+    perspective: 700px;
+    background: none; border: 0; padding: 0;
+    height: 110px;
+  }
+  .card .in {
+    position: relative; display: block; width: 100%; height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.5s ease;
+  }
+  .card.flip .in { transform: rotateY(180deg); }
+  .card .face {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: 10px;
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    box-shadow: 4px 4px 0 var(--ink);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    font-weight: 800;
+    font-size: 0.98rem;
+    line-height: 1.3;
+  }
+  .card .front { background: var(--paper); font-size: 2rem; }
+  .card .back { transform: rotateY(180deg); }
+  .card:nth-child(1) .back { background: var(--butter); }
+  .card:nth-child(2) .back { background: var(--mint); }
+  .card:nth-child(3) .back { background: var(--sky); }
+  .card:nth-child(4) .back { background: var(--pink); }
+  .card:nth-child(5) .back { background: var(--butter); }
+  .card:nth-child(6) .back { background: var(--mint); }
+  .hint { font-size: 0.95rem; margin: 0 0 22px; opacity: 0.8; }
+  .closing { margin: 0 0 20px; }
+  #score { font-size: 0.95rem; margin: 0 0 20px; opacity: 0.85; }
+
+  /* effects */
+  #fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 50; }
+  .tap {
+    position: fixed; z-index: 40; pointer-events: none;
+    font-size: 1.6rem;
+    animation: floatup 0.9s ease-out forwards;
+  }
+
+  /* ---------- floating button (always visible) ---------- */
+  .fab {
+    position: fixed;
+    right: max(18px, env(safe-area-inset-right));
+    bottom: max(18px, env(safe-area-inset-bottom));
+    z-index: 60;
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 1.7rem;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.38);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    backdrop-filter: blur(16px) saturate(180%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -8px 16px rgba(255, 255, 255, 0.15), 0 8px 24px rgba(42, 23, 64, 0.25);
+    transition: transform 0.15s ease, background 0.6s ease, box-shadow 0.6s ease, border-color 0.6s ease;
+  }
+  .fab:hover { transform: scale(1.06); }
+  .fab:active { transform: scale(0.92); }
+  .fab-hint {
+    position: fixed;
+    right: 90px;
+    bottom: calc(max(18px, env(safe-area-inset-bottom)) + 16px);
+    z-index: 60;
+    padding: 6px 14px;
+    border-radius: 99px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    background: rgba(255, 255, 255, 0.42);
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+  .fab-hint.gone { opacity: 0; }
+
+  /* ---------- glow that sits behind the glass ---------- */
+  #glow { position: fixed; inset: 0; overflow: hidden; opacity: 0; transition: opacity 0.9s ease; pointer-events: none; z-index: 0; }
+  #glow i { position: absolute; border-radius: 50%; }
+  #glow i:nth-child(1) { width: 90vmax; height: 90vmax; left: -30vmax; top: -30vmax; background: radial-gradient(circle, rgba(200, 20, 90, 0.75) 0%, rgba(200, 20, 90, 0) 65%); }
+  #glow i:nth-child(2) { width: 90vmax; height: 90vmax; right: -30vmax; bottom: -30vmax; background: radial-gradient(circle, rgba(110, 30, 170, 0.7) 0%, rgba(110, 30, 170, 0) 65%); }
+  #glow i:nth-child(3) { width: 60vmax; height: 60vmax; left: 20%; top: 30%; background: radial-gradient(circle, rgba(255, 77, 121, 0.4) 0%, rgba(255, 77, 121, 0) 65%); }
+  body.night #glow { opacity: 0.9; }
+
+  /* ---------- dark romantic glass mode ---------- */
+  body.night { background: #12040d; color: #ffeaf2; }
+  body.night button:focus-visible { outline-color: #fff; }
+  body.night h1, body.night h2 { text-shadow: 0 0 26px rgba(255, 105, 160, 0.55); }
+
+  body.night .screen.active {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.2);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    backdrop-filter: blur(16px) saturate(150%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 24px 60px rgba(0, 0, 0, 0.5);
+  }
+
+  body.night .btn,
+  body.night .opt,
+  body.night .card .face {
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 10px 28px rgba(0, 0, 0, 0.35);
+    color: #ffeaf2;
+  }
+  body.night .btn { background: rgba(255, 105, 160, 0.32); }
+  body.night .btn:hover, body.night .btn:active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 12px 32px rgba(255, 77, 121, 0.35); }
+  body.night .opt { background: rgba(255, 255, 255, 0.09); border-radius: 22px; }
+  body.night .opt:hover:not(:disabled),
+  body.night .opt:active:not(:disabled) {
+    background: rgba(255, 255, 255, 0.17);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 12px 32px rgba(255, 77, 121, 0.3);
+  }
+  body.night .opt.wrong { background: rgba(255, 255, 255, 0.03); opacity: 0.4; box-shadow: none; }
+  body.night .opt.right { background: rgba(120, 240, 190, 0.25); border-color: rgba(156, 240, 207, 0.75); }
+
+  body.night .bar span { border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.1); }
+  body.night .bar span.done { background: #ff6aa8; }
+  body.night .bar span.now { background: rgba(255, 226, 125, 0.75); }
+
+  body.night .card .front { background: rgba(255, 255, 255, 0.1); }
+  body.night .card .back { background: rgba(255, 105, 160, 0.3); }
+
+  body.night .fab {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.35);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 8px 30px rgba(255, 77, 121, 0.4);
+  }
+  body.night .fab-hint { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.3); }
+
+  @keyframes drift { from { transform: translate(0, 0); } to { transform: translate(7vmax, 5vmax); } }
+  @keyframes beat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+  @keyframes shake { 0%, 100% { translate: 0; } 20% { translate: -8px; } 40% { translate: 8px; } 60% { translate: -5px; } 80% { translate: 5px; } }
+  @keyframes pop { 0% { scale: 0.9; } 60% { scale: 1.08; } 100% { scale: 1; } }
+  @keyframes drum { from { transform: rotate(-10deg) scale(1); } to { transform: rotate(10deg) scale(1.12); } }
+  @keyframes slam { from { transform: scale(0.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes floatup { from { transform: translateY(0) scale(0.8); opacity: 1; } to { transform: translateY(-70px) scale(1.2); opacity: 0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .card .in { transition: none !important; }
+  }
+</style>
+</head>
+<body class="night">
+<div id="glow" aria-hidden="true"><i></i><i></i><i></i></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<main>
+  <!-- INTRO -->
+  <section id="intro" class="screen active">
+    <button class="big-heart" id="heart" aria-label="Tap the heart">💗</button>
+    <h1>Hey, Lakku! ✨</h1>
+    <p>Laxmi, someone has prepared a little surprise for you.</p>
+    <button class="btn" id="start">Open it</button>
+    <p class="made">Made by DRJ ✨</p>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz" class="screen">
+    <div class="top">
+      <span class="count" id="count">1 / 8</span>
+      <div class="bar" id="bar"></div>
+    </div>
+    <h2 id="question"></h2>
+    <div id="options"></div>
+    <p id="feedback" aria-live="polite"></p>
+    <button class="btn" id="next">Next</button>
+  </section>
+
+  <!-- DRUMROLL -->
+  <section id="drum" class="screen">
+    <h2>Well, the results are in...</h2>
+    <span class="drum">🥁</span>
+  </section>
+
+  <!-- RESULT -->
+  <section id="result" class="screen">
+    <h2>There's only one person who deserves all these compliments.</h2>
+    <h1 id="name" title="Tap me">Lakku 💗</h1>
+    <p class="sub">(Laxmi, that's you)</p>
+    <p id="score"></p>
+    <div class="cards" id="cards"></div>
+    <p class="hint">Tap the cards to flip them.</p>
+    <p class="closing">Stay as wonderful as you are. Never stop being yourself.</p>
+    <button class="btn" id="again">Play again</button>
+    <p class="made">Made with a little creativity and lots of good vibes. ✨<br>Made by DRJ 💗</p>
+  </section>
+</main>
+
+<span class="fab-hint" id="hint">Tap me 💗</span>
+<button class="fab" id="fab" aria-label="Send hearts" title="Send hearts">💗</button>
+
+<script>
+  // ---------- Edit your questions here ----------
+  // right = the correct answer, wrong = [answer, funny reply]
+  var QUESTIONS = [
+    { q: "Who has the kindest heart of all?",
+      right: "Lakku", praise: "Kindest, no contest. 💗",
+      wrong: [["A very sleepy cat", "Cute, but no."], ["The canteen samosa", "Tasty, but no. 😋"], ["My phone charger", "It gives power, not kindness."]] },
+    { q: "Who is the most fun to talk to?",
+      right: "Lakku", praise: "Hours pass and nobody notices. 😄",
+      wrong: [["The Wi-Fi router", "It keeps disconnecting. 📶"], ["A 7 AM alarm", "Nobody enjoys that voice."], ["Monday morning", "Haha, no."]] },
+    { q: "Who gives the best advice?",
+      right: "Lakku", praise: "Wise and kind. Rare combo.",
+      wrong: [["A random WhatsApp forward", "Please don't trust those."], ["Google at 2 AM", "That only makes it worse."], ["A magic 8-ball", "Ask again later... still no."]] },
+    { q: "Who can fix a boring day in one minute?",
+      right: "Lakku", praise: "Instant mood upgrade. ✨",
+      wrong: [["A surprise test", "Absolutely not. 😭"], ["1% battery", "That's just stress."], ["Rain on the way home", "Wet, not fun."]] },
+    { q: "Whose smile could light up a power cut?",
+      right: "Lakku", praise: "No inverter needed. 😊",
+      wrong: [["A candle", "Cozy, but not enough."], ["The inverter", "It beeps, it doesn't smile."], ["A phone torch", "Bright, but no personality."]] },
+    { q: "Who is the most loyal friend?",
+      right: "Lakku", praise: "Always there. Always.",
+      wrong: [["My shadow", "Only shows up in daylight."], ["The Wi-Fi password", "Never leaves, but still no."], ["A dog with snacks", "Loyal until the snacks end. 🐶"]] },
+    { q: "Who is secretly the smartest person around?",
+      right: "Lakku", praise: "And never even shows off.",
+      wrong: [["The calculator", "Fast, but it can't think."], ["Siri", "Sorry, I didn't catch that."], ["The topper's notebook", "Good notes, but no."]] },
+    { q: "So... who deserves ALL the compliments?",
+      right: "Lakku", praise: "Finally, the correct answer! 🎉",
+      wrong: [["Me, obviously", "Step back. 😄"], ["Everyone else", "Sorry, not today."], ["Nobody", "Wrong, wrong, wrong."]] }
+  ];
+
+  var COMPLIMENTS = [
+    "People feel relaxed around you.",
+    "Your laugh makes the day lighter.",
+    "You're smarter than you let on.",
+    "You show up for your people.",
+    "Your kindness is the real thing.",
+    "Being yourself is more than enough."
+  ];
+
+  var BG = ["#cdb8ff", "#ffe27d", "#9fd8ff", "#9cf0cf", "#ffb3d6", "#cdb8ff", "#ffe27d", "#ff9ccb"];
+  var EMOJI = ["💗", "✨", "🎉", "💜", "⭐", "🌸", "💖"];
+
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var current = 0;
+  var wrongGuesses = 0;
+  var lastRightPos = -1;
+
+  var screens = document.querySelectorAll(".screen");
+  var elQuestion = document.getElementById("question");
+  var elOptions = document.getElementById("options");
+  var elFeedback = document.getElementById("feedback");
+  var elNext = document.getElementById("next");
+  var elCount = document.getElementById("count");
+  var elBar = document.getElementById("bar");
+
+  function show(id) {
+    for (var s = 0; s < screens.length; s++) {
+      screens[s].classList.toggle("active", screens[s].id === id);
+    }
+    window.scrollTo(0, 0);
+  }
+
+  // Fisher-Yates shuffle
+  function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+
+  // ---------- Confetti / hearts ----------
+  var cv = document.getElementById("fx");
+  var cx = cv.getContext("2d");
+  var parts = [];
+  var running = false;
+
+  function resize() { cv.width = window.innerWidth; cv.height = window.innerHeight; }
+  resize();
+  window.addEventListener("resize", resize);
+
+  function burst(x, y, n) {
+    if (reduce) return;
+    var room = 70 - parts.length;
+    if (room <= 0) return;
+    if (n > room) n = room;
+    for (var i = 0; i < n; i++) {
+      parts.push({
+        x: x, y: y,
+        vx: (Math.random() - 0.5) * 12,
+        vy: -Math.random() * 11 - 3,
+        life: 1,
+        e: EMOJI[Math.floor(Math.random() * EMOJI.length)],
+        s: 16 + Math.random() * 18,
+        r: Math.random() * 6
+      });
+    }
+    if (!running) { running = true; requestAnimationFrame(tick); }
+  }
+
+  // each emoji is drawn once onto a tiny canvas, then copied (much faster than fillText every frame)
+  var sprites = {};
+  function sprite(e) {
+    if (!sprites[e]) {
+      var c = document.createElement("canvas");
+      c.width = 64; c.height = 64;
+      var g = c.getContext("2d");
+      g.font = "48px serif";
+      g.textAlign = "center";
+      g.textBaseline = "middle";
+      g.fillText(e, 32, 34);
+      sprites[e] = c;
+    }
+    return sprites[e];
+  }
+
+  function tick() {
+    cx.setTransform(1, 0, 0, 1, 0, 0);
+    cx.clearRect(0, 0, cv.width, cv.height);
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      p.vy += 0.35;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.r += 0.1;
+      p.life -= 0.012;
+      var co = Math.cos(p.r), si = Math.sin(p.r);
+      cx.globalAlpha = Math.min(Math.max(p.life, 0), 1);
+      cx.setTransform(co, si, -si, co, p.x, p.y);
+      cx.drawImage(sprite(p.e), -p.s / 2, -p.s / 2, p.s, p.s);
+    }
+    parts = parts.filter(function (p) { return p.life > 0 && p.y < cv.height + 40; });
+    if (parts.length) { requestAnimationFrame(tick); } else { running = false; cx.clearRect(0, 0, cv.width, cv.height); }
+  }
+
+  function rain(ms) {
+    var end = Date.now() + ms;
+    var timer = setInterval(function () {
+      burst(Math.random() * window.innerWidth, -10, 2);
+      if (Date.now() > end) clearInterval(timer);
+    }, 160);
+  }
+
+  // little heart where you tap
+  document.addEventListener("pointerdown", function (e) {
+    if (reduce) return;
+    var d = document.createElement("span");
+    d.className = "tap";
+    d.textContent = EMOJI[Math.floor(Math.random() * EMOJI.length)];
+    d.style.left = (e.clientX - 12) + "px";
+    d.style.top = (e.clientY - 12) + "px";
+    document.body.appendChild(d);
+    setTimeout(function () { d.remove(); }, 900);
+  });
+
+  // ---------- Quiz ----------
+  function buildBar() {
+    elBar.innerHTML = "";
+    for (var i = 0; i < QUESTIONS.length; i++) {
+      var s = document.createElement("span");
+      if (i < current) s.className = "done";
+      if (i === current) s.className = "now";
+      elBar.appendChild(s);
+    }
+  }
+
+  function showQuestion() {
+    var d = QUESTIONS[current];
+    document.documentElement.style.setProperty("--bg", BG[current % BG.length]);
+    elCount.textContent = (current + 1) + " / " + QUESTIONS.length;
+    buildBar();
+    elQuestion.textContent = d.q;
+    elFeedback.textContent = "";
+    elNext.classList.remove("show");
+    elNext.textContent = current === QUESTIONS.length - 1 ? "See the results" : "Next";
+
+    // build options, then shuffle so the right answer lands in a different spot each time
+    var opts = [{ t: d.right, ok: true, reply: d.praise }];
+    for (var w = 0; w < d.wrong.length; w++) {
+      opts.push({ t: d.wrong[w][0], ok: false, reply: d.wrong[w][1] });
+    }
+    var pos;
+    do {
+      shuffle(opts);
+      pos = 0;
+      for (var k = 0; k < opts.length; k++) { if (opts[k].ok) pos = k; }
+    } while (pos === lastRightPos);
+    lastRightPos = pos;
+
+    elOptions.innerHTML = "";
+    for (var n = 0; n < opts.length; n++) {
+      var b = document.createElement("button");
+      b.className = "opt";
+      b.textContent = opts[n].t;
+      b.addEventListener("click", makeHandler(b, opts[n]));
+      elOptions.appendChild(b);
+    }
+  }
+
+  function makeHandler(btn, opt) {
+    return function (e) {
+      if (opt.ok) {
+        btn.classList.add("right");
+        elFeedback.textContent = opt.reply;
+        var all = elOptions.querySelectorAll(".opt");
+        for (var i = 0; i < all.length; i++) { all[i].disabled = true; }
+        var r = btn.getBoundingClientRect();
+        burst(r.left + r.width / 2, r.top + r.height / 2, 26);
+        elNext.classList.add("show");
+        elNext.focus({ preventScroll: true });
+      } else {
+        wrongGuesses++;
+        btn.classList.add("wrong");
+        btn.disabled = true;
+        elFeedback.textContent = opt.reply;
+      }
+    };
+  }
+
+  elNext.addEventListener("click", function () {
+    current++;
+    if (current < QUESTIONS.length) {
+      showQuestion();
+    } else {
+      startDrumroll();
+    }
+  });
+
+  // ---------- Drumroll + result ----------
+  function startDrumroll() {
+    document.documentElement.style.setProperty("--bg", "#ffe27d");
+    show("drum");
+    setTimeout(showResult, 2800);
+  }
+
+  function showResult() {
+    document.documentElement.style.setProperty("--bg", "#ffb3d6");
+    var sc = document.getElementById("score");
+    if (wrongGuesses === 0) {
+      sc.textContent = "Zero wrong guesses. You really know it.";
+    } else if (wrongGuesses === 1) {
+      sc.textContent = "Only 1 wrong guess, and it was on purpose, right?";
+    } else {
+      sc.textContent = wrongGuesses + " wrong guesses, but every road led to Lakku anyway.";
+    }
+    var cards = document.getElementById("cards");
+    cards.innerHTML = "";
+    for (var i = 0; i < COMPLIMENTS.length; i++) {
+      var c = document.createElement("button");
+      c.className = "card";
+      c.setAttribute("aria-label", "Compliment card, tap to flip");
+      c.innerHTML = '<span class="in"><span class="face front">💗</span><span class="face back"></span></span>';
+      c.querySelector(".back").textContent = COMPLIMENTS[i];
+      c.addEventListener("click", cardFlip(c));
+      cards.appendChild(c);
+    }
+    show("result");
+    burst(window.innerWidth / 2, window.innerHeight / 2, 50);
+    rain(3000);
+  }
+
+  function cardFlip(c) {
+    return function () {
+      c.classList.toggle("flip");
+      if (c.classList.contains("flip")) {
+        var r = c.getBoundingClientRect();
+        burst(r.left + r.width / 2, r.top + r.height / 2, 10);
+      }
+    };
+  }
+
+  // ---------- Buttons ----------
+  document.getElementById("start").addEventListener("click", function () {
+    current = 0;
+    wrongGuesses = 0;
+    lastRightPos = -1;
+    show("quiz");
+    showQuestion();
+  });
+
+  document.getElementById("again").addEventListener("click", function () {
+    current = 0;
+    wrongGuesses = 0;
+    lastRightPos = -1;
+    show("quiz");
+    showQuestion();
+  });
+
+  // tap the big heart for a heart shower
+  document.getElementById("heart").addEventListener("click", function (e) {
+    var r = e.currentTarget.getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height / 2, 24);
+  });
+
+  // ---------- Romantic glass mode button ----------
+  var fab = document.getElementById("fab");
+  var hint = document.getElementById("hint");
+  var themeMeta = document.getElementById("themecolor");
+  var DAY_EMOJI = EMOJI;
+  var NIGHT_EMOJI = ["💗", "💖", "💘", "🌹", "✨", "💫", "🦋", "🥀"];
+  EMOJI = NIGHT_EMOJI;
+  for (var q = 0; q < NIGHT_EMOJI.length; q++) { sprite(NIGHT_EMOJI[q]); }
+
+  // stickers shoot up and to the left, out of the button
+  function fabBurst(n) {
+    if (reduce) return;
+    var room = 80 - parts.length;
+    if (room <= 0) return;
+    if (n > room) n = room;
+    var r = fab.getBoundingClientRect();
+    var x = r.left + r.width / 2;
+    var y = r.top + r.height / 2;
+    for (var i = 0; i < n; i++) {
+      parts.push({
+        x: x, y: y,
+        vx: Math.random() * 14 - 12,
+        vy: -(Math.random() * 17 + 6),
+        life: 1.4,
+        e: EMOJI[Math.floor(Math.random() * EMOJI.length)],
+        s: 20 + Math.random() * 24,
+        r: Math.random() * 6
+      });
+    }
+    if (!running) { running = true; requestAnimationFrame(tick); }
+  }
+
+  fab.addEventListener("click", function () {
+    hint.classList.add("gone");
+    fabBurst(16);
+    setTimeout(function () { fabBurst(16); }, 150);
+    setTimeout(function () { fabBurst(16); }, 300);
+  });
+
+  // tap the name for a surprise
+  document.getElementById("name").addEventListener("click", function (e) {
+    burst(e.clientX, e.clientY, 30);
+  });
+</script>
+</body>
+</html>
